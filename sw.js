@@ -1,6 +1,6 @@
 // Offline support. Pages are fetched fresh when online (so updates show on the
 // next open) and fall back to the cached copy offline. Fonts and icons are cache-first.
-const CACHE = "payslip-v17";
+const CACHE = "payslip-v18";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-32.png",

@@ -83,6 +83,13 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   @media (min-width: 700px) { .wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); } }
+  /* Shown only in the Android app when it is using its built-in copy. */
+  .offline-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted); font-size: 13px; }
+  .offline-note[hidden] { display: none; }
+  .offline-note strong { color: var(--text); font-weight: 600; }
+  .offline-note a { color: var(--accent); font-weight: 600; text-decoration: none; padding: 8px 4px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
   h1 { font-family: var(--font-display); font-size: 24px; margin: 0; text-wrap: balance; }
   header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
@@ -182,6 +189,10 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="offline-note" id="offlineNote" hidden>
+    <span><strong>Using the copy built into the app.</strong> The update site couldn't be reached, so changes made since this app was installed may be missing.</span>
+    <a id="retryLink" href="https://bekites84-star.github.io/Payslip/">Try again</a>
+  </div>
   <header>
     <div>
       <h1>Pilot Payslip Calculator</h1>
@@ -337,7 +348,7 @@
       <div class="taxbox" id="taxBox"></div>
 
       <p class="footnote">Rates and deductions were matched to the September 2026 payslip. Overtime counts flight, DHD, SBH and SBA hours together above 80. Hours are turned into decimals cut at two places, not rounded (81:58 = 81.96). Enter your basic pay and housing allowance once; they stay saved on this device only.</p>
-      <p class="footnote" id="appVersion">Version 2.4</p>
+      <p class="footnote" id="appVersion">Version 2.4.1</p>
     </section>
   </div>
 </div>
@@ -631,6 +642,14 @@ $("themeBtn").addEventListener("click", () => {
   paintTheme();
 });
 paintTheme();
+
+// Android app fallback: say so, and switch to the live site once the phone is online.
+if (location.protocol === "file:") {
+  const live = "https://bekites84-star.github.io/Payslip/" + (location.hash || "");
+  $("retryLink").href = live;
+  $("offlineNote").hidden = false;
+  window.addEventListener("online", () => { location.href = live; });
+}
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
