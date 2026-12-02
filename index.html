@@ -117,6 +117,10 @@
     background: var(--surface-2); color: var(--text);
     -webkit-appearance: none; appearance: none;
   }
+  /* Hours entry: HH:MM boxes by default, one decimal box when "decimals" is ticked. */
+  .dec-in { display: none; }
+  body.decmode .hm { display: none; }
+  body.decmode .dec-in { display: block; }
   /* HH:MM entry: two boxes, hours and minutes. */
   .hm { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
   .hm span { font: 18px var(--font-num); color: var(--muted); }
@@ -194,29 +198,30 @@
     <div class="inputs">
       <section class="card">
         <h2>This month</h2>
+        <label class="check"><input type="checkbox" id="decHours"> Enter hours as decimals, as on the payslip (e.g. 92.27)</label>
         <div class="field">
-          <label for="flightHours_h">Flight hours<small>HH:MM · used for flight allowance</small></label>
-          <div class="hm"><input class="num" type="text" inputmode="numeric" id="flightHours_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="flightHours_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div>
+          <label for="flightHours_h">Flight hours<small><span class="unit">HH:MM</span> · used for flight allowance</small></label>
+          <div class="hm"><input class="num" type="text" inputmode="numeric" id="flightHours_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="flightHours_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div><input class="num dec-in" type="text" inputmode="decimal" id="flightHours_d" aria-label="Decimal hours" placeholder="0.00">
         </div>
         <div class="field">
           <label for="fxRate">CBE USD selling rate<small>ETB per USD on the day · <a href="https://combanketh.et/" target="_blank" rel="noopener">combanketh.et</a></small></label>
           <input class="num" type="text" inputmode="decimal" id="fxRate">
         </div>
         <div class="field">
-          <label for="dhdHours_h">DHD hours<small>HH:MM · deadheading, counted in full toward overtime</small></label>
-          <div class="hm"><input class="num" type="text" inputmode="numeric" id="dhdHours_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="dhdHours_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div>
+          <label for="dhdHours_h">DHD hours<small><span class="unit">HH:MM</span> · deadheading, counted in full toward overtime</small></label>
+          <div class="hm"><input class="num" type="text" inputmode="numeric" id="dhdHours_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="dhdHours_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div><input class="num dec-in" type="text" inputmode="decimal" id="dhdHours_d" aria-label="Decimal hours" placeholder="0.00">
         </div>
         <div class="field">
           <label for="sbhHrs_h">SBH hours<small id="sbhHint">HH:MM · standby at home</small></label>
-          <div class="hm"><input class="num" type="text" inputmode="numeric" id="sbhHrs_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="sbhHrs_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div>
+          <div class="hm"><input class="num" type="text" inputmode="numeric" id="sbhHrs_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="sbhHrs_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div><input class="num dec-in" type="text" inputmode="decimal" id="sbhHrs_d" aria-label="Decimal hours" placeholder="0.00">
         </div>
         <div class="field">
           <label for="sbaHrs_h">SBA hours<small id="sbaHint">HH:MM · standby at the airport</small></label>
-          <div class="hm"><input class="num" type="text" inputmode="numeric" id="sbaHrs_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="sbaHrs_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div>
+          <div class="hm"><input class="num" type="text" inputmode="numeric" id="sbaHrs_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="sbaHrs_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div><input class="num dec-in" type="text" inputmode="decimal" id="sbaHrs_d" aria-label="Decimal hours" placeholder="0.00">
         </div>
         <div class="field">
           <label for="otHours_h">Overtime hours<small id="otHint"></small></label>
-          <div class="hm"><input class="num" type="text" inputmode="numeric" id="otHours_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="otHours_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div>
+          <div class="hm"><input class="num" type="text" inputmode="numeric" id="otHours_h" aria-label="Hours" placeholder="HH"><span>:</span><input class="num" type="text" inputmode="numeric" id="otHours_m" aria-label="Minutes" placeholder="MM" maxlength="2"></div><input class="num dec-in" type="text" inputmode="decimal" id="otHours_d" aria-label="Decimal hours" placeholder="0.00">
         </div>
         <label class="check"><input type="checkbox" id="otAuto"> Work out overtime from flight, DHD and standby hours</label>
         <div class="field">
@@ -332,7 +337,7 @@
       <div class="taxbox" id="taxBox"></div>
 
       <p class="footnote">Rates and deductions were matched to the September 2026 payslip. Overtime counts flight, DHD, SBH and SBA hours together above 80. Hours are turned into decimals cut at two places, not rounded (81:58 = 81.96). Enter your basic pay and housing allowance once; they stay saved on this device only.</p>
-      <p class="footnote" id="appVersion">Version 2.3</p>
+      <p class="footnote" id="appVersion">Version 2.4</p>
     </section>
   </div>
 </div>
@@ -363,6 +368,7 @@ const DEFAULTS = {
   sbaHrs: 0,
   otHours: 0,
   otAuto: true,
+  decHours: false, // false = HH:MM entry, true = decimal hours as on the payslip
   otherEarn: 0,
   otherDed: 0,
   basic: 0,
@@ -396,14 +402,16 @@ function incomeTax(taxable) {
 function compute(v) {
   // Each HH:MM entry becomes decimal hours cut (not rounded) to 2 places,
   // e.g. 81:58 → 81.96, as on the payslip. Pay is worked from those decimals.
-  const flight = toDec(v.flightHours);
-  const dhd = toDec(v.dhdHours), sbh = toDec(v.sbhHrs), sba = toDec(v.sbaHrs);
+  // In decimal mode the hours are used as typed (cut to 2 places), e.g. 92.27.
+  const dec = (h) => v.decHours ? cut2(h) : toDec(h);
+  const flight = dec(v.flightHours);
+  const dhd = dec(v.dhdHours), sbh = dec(v.sbhHrs), sba = dec(v.sbaHrs);
   const share = (h, pct) => cut2(h * pct / 100);
   const dhdOt = share(dhd, v.dhdOtPct);
   const sbhOt = share(sbh, v.sbhPct);
   const sbaOt = share(sba, v.sbaPct);
   const creditedHours = r2(flight + dhdOt + sbhOt + sbaOt);
-  const otHours = v.otAuto ? Math.max(0, r2(creditedHours - v.otThreshold)) : toDec(v.otHours);
+  const otHours = v.otAuto ? Math.max(0, r2(creditedHours - v.otThreshold)) : dec(v.otHours);
   const otRate = r2(v.basic * v.otRatePct / 100);
   const overtime = r2(otRate * otHours);
   const faRate = v.faUsd * v.fxRate;
@@ -412,17 +420,18 @@ function compute(v) {
   const flightAllowance = r2(faRate * faHours);
 
   const d2 = (n) => n.toFixed(2);
-  const part = (label, hm, dec, credit, pct) =>
-    pct === 100 ? `${d2(dec)} ${label} (${fmtHrs(hm)})` : `${d2(credit)} ${label} (${fmtHrs(hm)} = ${d2(dec)} × ${pct}%)`;
-  const creditParts = [`${d2(flight)} flight (${fmtHrs(v.flightHours)})`];
+  const part = (label, hm, decH, credit, pct) =>
+    v.decHours ? (pct === 100 ? `${d2(decH)} ${label}` : `${d2(credit)} ${label} (${d2(decH)} × ${pct}%)`)
+    : pct === 100 ? `${d2(decH)} ${label} (${fmtHrs(hm)})` : `${d2(credit)} ${label} (${fmtHrs(hm)} = ${d2(decH)} × ${pct}%)`;
+  const creditParts = [v.decHours ? `${d2(flight)} flight` : `${d2(flight)} flight (${fmtHrs(v.flightHours)})`];
   if (v.dhdHours) creditParts.push(part("DHD", v.dhdHours, dhd, dhdOt, v.dhdOtPct));
   if (v.sbhHrs) creditParts.push(part("SBH", v.sbhHrs, sbh, sbhOt, v.sbhPct));
   if (v.sbaHrs) creditParts.push(part("SBA", v.sbaHrs, sba, sbaOt, v.sbaPct));
   const otNote = v.otAuto
     ? `${fmt(otRate)} per hour · credited ${d2(creditedHours)} hrs = ${creditParts.join(" + ")}, less ${d2(v.otThreshold)}`
-    : `${fmt(otRate)} per hour · ${fmtHrs(v.otHours)} entered manually`;
+    : `${fmt(otRate)} per hour · ${v.decHours ? d2(otHours) : fmtHrs(v.otHours)} entered manually`;
   const faNote = `$${fmt(v.faUsd)} × ${fmt(v.fxRate, 4)} = ${fmt(faRate, 3)} per hour` +
-    (dhdFa ? ` · ${d2(flight)} flight + ${d2(dhdFa)} DHD` : ` · ${fmtHrs(v.flightHours)} = ${d2(flight)} hrs`);
+    (dhdFa ? ` · ${d2(flight)} flight + ${d2(dhdFa)} DHD` : v.decHours ? ` · ${d2(flight)} hrs` : ` · ${fmtHrs(v.flightHours)} = ${d2(flight)} hrs`);
 
   const earnings = [
     { name: "Basic pay", amount: r2(v.basic) },
@@ -497,14 +506,23 @@ function setHM(k, hours) {
   $(k + "_h").value = Math.floor(m / 60);
   $(k + "_m").value = String(m % 60).padStart(2, "0");
 }
+// Both forms are kept in step, so switching modes keeps the values.
+function setDec(k, hours, fromDecimal) {
+  const d = fromDecimal ? cut2(hours || 0) : toDec(hours || 0);
+  $(k + "_d").value = d.toFixed(2);
+}
 function getHM(k) {
+  if ($("decHours").checked) {
+    const n = parseFloat(String($(k + "_d").value).replace(/\s/g, "").replace(",", "."));
+    return Number.isFinite(n) ? n : 0;
+  }
   const h = parseInt($(k + "_h").value, 10) || 0;
   const m = Math.min(59, Math.max(0, parseInt($(k + "_m").value, 10) || 0));
   return h + m / 60;
 }
 
 function fillForm(v) {
-  NUM_FIELDS.forEach((k) => { if (HM_FIELDS.includes(k)) setHM(k, v[k]); else $(k).value = v[k]; });
+  NUM_FIELDS.forEach((k) => { if (HM_FIELDS.includes(k)) { setHM(k, v[k]); setDec(k, v[k], v.decHours); } else $(k).value = v[k]; });
   BOOL_FIELDS.forEach((k) => { $(k).checked = v[k]; });
 }
 function readForm() {
@@ -525,15 +543,25 @@ function render() {
   const v = readForm();
   const r = compute(v);
 
-  $("otHours_h").disabled = $("otHours_m").disabled = v.otAuto;
-  if (v.otAuto) setHM("otHours", r.otHours);
+  $("otHours_h").disabled = $("otHours_m").disabled = $("otHours_d").disabled = v.otAuto;
+  if (v.otAuto) { setHM("otHours", r.otHours); $("otHours_d").value = r.otHours.toFixed(2); }
+  // Keep the hidden form of each hours field matching the one in use.
+  HM_FIELDS.forEach((k) => {
+    if (k === "otHours" && v.otAuto) return;
+    const el = document.activeElement;
+    if (v.decHours) { if (el !== $(k + "_h") && el !== $(k + "_m")) setHM(k, v[k]); }
+    else if (el !== $(k + "_d")) setDec(k, v[k], false);
+  });
   const share = (pct) => pct === 100 ? "counted in full toward overtime" : `${pct}% counts toward overtime`;
   const pctHint = (pct) => `% of basic pay · ${fmt(r2(v.basic * pct / 100))} ETB`;
   $("pensionAmt").textContent = pctHint(v.pensionPct);
   $("unionRetAmt").textContent = pctHint(v.unionRetPct);
   $("unionMemAmt").textContent = pctHint(v.unionMemPct);
-  $("sbhHint").textContent = `HH:MM · standby at home, ${share(v.sbhPct)}`;
-  $("sbaHint").textContent = `HH:MM · standby at the airport, ${share(v.sbaPct)}`;
+  const unit = v.decHours ? "Decimal hours" : "HH:MM";
+  document.body.classList.toggle("decmode", v.decHours);
+  document.querySelectorAll(".unit").forEach((el) => { el.textContent = unit; });
+  $("sbhHint").textContent = `${unit} · standby at home, ${share(v.sbhPct)}`;
+  $("sbaHint").textContent = `${unit} · standby at the airport, ${share(v.sbaPct)}`;
   $("otHint").textContent = v.otAuto
     ? `Credited ${r.creditedHours.toFixed(2)} − ${v.otThreshold.toFixed(2)} = ${r.otHours.toFixed(2)} hrs`
     : "Entered manually";
@@ -565,7 +593,7 @@ document.querySelectorAll("input").forEach((el) => el.addEventListener("input", 
 $("resetBtn").addEventListener("click", () => {
   fillForm({ ...readForm(), flightHours: 0, dhdHours: 0, sbhHrs: 0, sbaHrs: 0, otHours: 0, otherEarn: 0, otherDed: 0, otAuto: true });
   render();
-  $("flightHours").focus();
+  $($("decHours").checked ? "flightHours_d" : "flightHours_h").focus();
 });
 // Typing "81:58" (or 81.58) in an hours box splits it into hours and minutes.
 HM_FIELDS.forEach((k) => {
