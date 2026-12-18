@@ -236,6 +236,10 @@
         </div>
         <label class="check"><input type="checkbox" id="otAuto"> Work out overtime from flight, DHD and standby hours</label>
         <div class="field">
+          <label for="gdoDays">GDO days<small id="gdoHint">Granted day off worked</small></label>
+          <input class="num" type="text" inputmode="decimal" id="gdoDays">
+        </div>
+        <div class="field">
           <label for="otherEarn">Other taxable earnings<small>Optional</small></label>
           <input class="num" type="text" inputmode="decimal" id="otherEarn">
         </div>
@@ -272,6 +276,14 @@
             <input class="num" type="text" inputmode="decimal" id="faUsd">
           </div>
           <label class="check"><input type="checkbox" id="faExempt"> Flight allowance is tax-free</label>
+          <div class="field">
+            <label for="gdoDivisor">GDO: basic pay divided by<small>Per GDO day: basic ÷ this × the multiplier</small></label>
+            <input class="num" type="text" inputmode="decimal" id="gdoDivisor">
+          </div>
+          <div class="field">
+            <label for="gdoMult">GDO multiplier<small>Per GDO day</small></label>
+            <input class="num" type="text" inputmode="decimal" id="gdoMult">
+          </div>
 
           <div class="sub">DHD &amp; standby credit</div>
           <div class="field">
@@ -348,7 +360,7 @@
       <div class="taxbox" id="taxBox"></div>
 
       <p class="footnote">Rates and deductions were matched to the September 2026 payslip. Overtime counts flight, DHD, SBH and SBA hours together above 80. Hours are turned into decimals cut at two places, not rounded (81:58 = 81.96). Enter your basic pay and housing allowance once; they stay saved on this device only.</p>
-      <p class="footnote" id="appVersion">Version 2.4.1</p>
+      <p class="footnote" id="appVersion">Version 2.5</p>
     </section>
   </div>
 </div>
@@ -381,6 +393,10 @@ const DEFAULTS = {
   otAuto: true,
   decHours: false, // false = HH:MM entry, true = decimal hours as on the payslip
   otherEarn: 0,
+  gdoDays: 0,
+  // GDO (granted day off worked): each day pays basic ÷ 80 × 2.
+  gdoDivisor: 80,
+  gdoMult: 2,
   otherDed: 0,
   basic: 0,
   housing: 0,
@@ -450,6 +466,11 @@ function compute(v) {
     { name: `Flight allowance (cockpit) · ${faHours.toFixed(2)} hrs`, note: faNote, amount: flightAllowance },
     { name: "Housing allowance", amount: r2(v.housing) },
   ];
+  if (v.gdoDays) {
+    const gdoRate = v.gdoDivisor ? r2(v.basic / v.gdoDivisor * v.gdoMult) : 0;
+    earnings.push({ name: `GDO (granted day off worked) · ${v.gdoDays} ${v.gdoDays === 1 ? "day" : "days"}`,
+      note: `${fmt(v.basic)} ÷ ${v.gdoDivisor} × ${v.gdoMult} = ${fmt(gdoRate)} per day`, amount: r2(gdoRate * v.gdoDays) });
+  }
   if (v.otherEarn) earnings.push({ name: "Other earnings", amount: r2(v.otherEarn) });
   const totalEarnings = r2(earnings.reduce((s, e) => s + e.amount, 0));
 
@@ -571,6 +592,7 @@ function render() {
   const unit = v.decHours ? "Decimal hours" : "HH:MM";
   document.body.classList.toggle("decmode", v.decHours);
   document.querySelectorAll(".unit").forEach((el) => { el.textContent = unit; });
+  $("gdoHint").textContent = `Granted day off worked · ${fmt(v.gdoDivisor ? r2(v.basic / v.gdoDivisor * v.gdoMult) : 0)} ETB per day`;
   $("sbhHint").textContent = `${unit} · standby at home, ${share(v.sbhPct)}`;
   $("sbaHint").textContent = `${unit} · standby at the airport, ${share(v.sbaPct)}`;
   $("otHint").textContent = v.otAuto
@@ -602,7 +624,7 @@ render();
 document.querySelectorAll("input").forEach((el) => el.addEventListener("input", render));
 // Start a new month: clear the monthly entries, keep fixed pay and rates.
 $("resetBtn").addEventListener("click", () => {
-  fillForm({ ...readForm(), flightHours: 0, dhdHours: 0, sbhHrs: 0, sbaHrs: 0, otHours: 0, otherEarn: 0, otherDed: 0, otAuto: true });
+  fillForm({ ...readForm(), flightHours: 0, dhdHours: 0, sbhHrs: 0, sbaHrs: 0, otHours: 0, gdoDays: 0, otherEarn: 0, otherDed: 0, otAuto: true });
   render();
   $($("decHours").checked ? "flightHours_d" : "flightHours_h").focus();
 });
