@@ -365,7 +365,7 @@
       <div class="taxbox" id="taxBox"></div>
 
       <p class="footnote">Rates and deductions were matched to the September 2026 payslip. Overtime counts flight, DHD, SBH and SBA hours together above 80. Hours are turned into decimals cut at two places, not rounded (81:58 = 81.96). Enter your basic pay and housing allowance once; they stay saved on this device only.</p>
-      <p class="footnote" id="appVersion">Version 2.6</p>
+      <p class="footnote" id="appVersion">Version 2.7</p>
     </section>
   </div>
 </div>
@@ -445,7 +445,12 @@ function compute(v) {
   const dhdOt = share(dhd, v.dhdOtPct);
   const sbhOt = share(sbh, v.sbhPct);
   const sbaOt = share(sba, v.sbaPct);
-  const creditedHours = r2(flight + dhdOt + sbhOt + sbaOt);
+  // GDO flight time is paid as GDO, so it is taken out of the overtime hours
+  // (it still counts for the flight allowance).
+  const gdoN = gdoCount(v.gdoDays);
+  const gdoFlown = Array.from({ length: gdoN }, (_, i) => parseGdo((v.gdoTimes || [])[i], v.decHours));
+  const gdoFlownTotal = r2(gdoFlown.reduce((a, h) => a + h, 0));
+  const creditedHours = Math.max(0, r2(flight + dhdOt + sbhOt + sbaOt - gdoFlownTotal));
   const otHours = v.otAuto ? Math.max(0, r2(creditedHours - v.otThreshold)) : dec(v.otHours);
   const otRate = r2(v.basic * v.otRatePct / 100);
   const overtime = r2(otRate * otHours);
@@ -463,7 +468,7 @@ function compute(v) {
   if (v.sbhHrs) creditParts.push(part("SBH", v.sbhHrs, sbh, sbhOt, v.sbhPct));
   if (v.sbaHrs) creditParts.push(part("SBA", v.sbaHrs, sba, sbaOt, v.sbaPct));
   const otNote = v.otAuto
-    ? `${fmt(otRate)} per hour · credited ${d2(creditedHours)} hrs = ${creditParts.join(" + ")}, less ${d2(v.otThreshold)}`
+    ? `${fmt(otRate)} per hour · credited ${d2(creditedHours)} hrs = ${creditParts.join(" + ")}${gdoFlownTotal ? ` − ${d2(gdoFlownTotal)} GDO` : ""}, less ${d2(v.otThreshold)}`
     : `${fmt(otRate)} per hour · ${v.decHours ? d2(otHours) : fmtHrs(v.otHours)} entered manually`;
   const faNote = `$${fmt(v.faUsd)} × ${fmt(v.fxRate, 4)} = ${fmt(faRate, 3)} per hour` +
     (dhdFa ? ` · ${d2(flight)} flight + ${d2(dhdFa)} DHD` : v.decHours ? ` · ${d2(flight)} hrs` : ` · ${fmtHrs(v.flightHours)} = ${d2(flight)} hrs`);
@@ -474,10 +479,9 @@ function compute(v) {
     { name: `Flight allowance (cockpit) · ${faHours.toFixed(2)} hrs`, note: faNote, amount: flightAllowance },
     { name: "Housing allowance", amount: r2(v.housing) },
   ];
-  const gdoN = gdoCount(v.gdoDays);
   if (gdoN) {
     const gdoRate = v.gdoDivisor ? r2(v.basic / v.gdoDivisor * v.gdoMult) : 0;
-    const flown = Array.from({ length: gdoN }, (_, i) => parseGdo((v.gdoTimes || [])[i], v.decHours));
+    const flown = gdoFlown;
     const paid = flown.map((h) => Math.max(h, v.gdoMinHrs));
     const gdoHours = r2(paid.reduce((a, h) => a + h, 0));
     const parts = flown.map((h, i) => h < v.gdoMinHrs ? `${d2(paid[i])} (flew ${d2(h)})` : d2(paid[i]));
@@ -589,7 +593,7 @@ function syncGdoRows(n, values, force) {
   const dec = $("decHours").checked;
   box.innerHTML = Array.from({ length: n }, (_, i) => `
         <div class="field">
-          <label for="gdoT_${i}">GDO day ${i + 1} flight time<small>${dec ? "Decimal hours" : "HH:MM"} · under 6 hrs counts as 6</small></label>
+          <label for="gdoT_${i}">GDO day ${i + 1} flight time<small>${dec ? "Decimal hours" : "HH:MM"} · include it in flight hours too; under 6 hrs counts as 6</small></label>
           <input class="num" type="text" inputmode="decimal" id="gdoT_${i}" placeholder="${dec ? "0.00" : "0:00"}">
         </div>`).join("");
   box.querySelectorAll("input").forEach((el, i) => {
